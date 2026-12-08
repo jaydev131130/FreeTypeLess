@@ -16,17 +16,34 @@ Fn을 누른 채 말하고 떼면, 어느 앱에서든 커서 위치에 글이 �
 - 마이크 (Mac mini 등은 외부 마이크 필요)
 - 첫 실행 때 모델을 내려받을 인터넷 연결 (약 505MB, 한 번만)
 
-## 설치
+## 설치 (직접 빌드, 권장)
 
-1. [Releases](../../releases)에서 `FreeTypeLess.zip`을 받아 압축을 풀고 `/Applications`로 옮깁니다.
-2. 처음 열 때 macOS가 막으면 **시스템 설정 > 개인정보 보호 및 보안** 맨 아래의 **그래도 열기**를 누릅니다.
-   이 앱은 Apple 공증을 받지 않았습니다.
-3. 메뉴 막대에 마이크 아이콘이 생기고 "설정 및 안내" 창이 뜹니다. 창의 순서대로 진행합니다.
-   - 마이크 권한 허용
-   - 모델 다운로드와 준비
-   - 손쉬운 사용 권한 허용 (Fn 감지와 자동 붙여넣기에 필요)
-   - **시스템 설정 > 키보드 > "🌐 키를 누를 때"를 "아무것도 안 함"으로 변경**
-     (바꾸지 않으면 Fn을 뗄 때 이모지 창이나 입력 소스 전환이 함께 실행됩니다)
+자기 Mac에서 빌드한 앱에는 "Apple could not verify…" 경고가 뜨지 않습니다.
+터미널에서 아래 세 줄을 실행하면 빌드해서 `/Applications`에 설치하고 실행합니다.
+
+```bash
+git clone https://github.com/jaydev131130/FreeTypeLess.git
+cd FreeTypeLess
+./scripts/install.sh
+```
+
+- 처음 빌드는 몇 분 걸립니다.
+- 개발 도구가 없다는 안내가 나오면 `xcode-select --install`로 Command Line Tools를 설치한 뒤 다시 실행하세요. Swift 6.2 이상이 필요합니다.
+- 새 버전으로 올릴 때는 `git pull` 후 `./scripts/install.sh`를 다시 실행합니다. 이때 손쉬운 사용과 마이크 권한을 다시 허용해야 합니다.
+
+설치가 끝나면 메뉴 막대에 마이크 아이콘이 생기고 "설정 및 안내" 창이 뜹니다. 창의 순서대로 진행합니다.
+
+- 마이크 권한 허용
+- 모델 다운로드와 준비
+- 손쉬운 사용 권한 허용 (Fn 감지와 자동 붙여넣기에 필요)
+- **시스템 설정 > 키보드 > "🌐 키를 누를 때"를 "아무것도 안 함"으로 변경**
+  (바꾸지 않으면 Fn을 뗄 때 이모지 창이나 입력 소스 전환이 함께 실행됩니다)
+
+### 빌드된 앱을 받아 쓰는 경우
+
+[Releases](../../releases)의 `FreeTypeLess.zip`은 Apple 공증을 받지 않아 처음 열 때 macOS가 막습니다.
+**시스템 설정 > 개인정보 보호 및 보안** 맨 아래의 **그래도 열기**를 누르거나, 앱을 `/Applications`로 옮긴 뒤
+`xattr -dr com.apple.quarantine /Applications/FreeTypeLess.app`을 실행해야 합니다. 번거로우면 위의 직접 빌드를 쓰세요.
 
 ## 사용법
 
@@ -62,14 +79,13 @@ Fn을 누른 채 말하고 떼면, 어느 앱에서든 커서 위치에 글이 �
 - 한국어와 영어가 섞인 말에서는 영어 단어가 틀릴 수 있습니다. 단어 교정표로 보완하세요.
 - 실기기 시험은 Apple M1, macOS 26에서만 했습니다.
 
-## 직접 빌드하기
+## 개발
 
 Xcode 없이 Command Line Tools(Swift 6.2 이상)만으로 빌드합니다.
 
 ```bash
-git clone https://github.com/jaydev131130/FreeTypeLess.git
-cd FreeTypeLess
-./scripts/build-app.sh          # dist/FreeTypeLess.app 과 dist/FreeTypeLess.zip 을 만듭니다
+./scripts/build-app.sh          # dist/FreeTypeLess.app 과 dist/FreeTypeLess.zip 만 만듭니다 (설치하지 않음)
+./scripts/install.sh            # 빌드해서 /Applications에 설치하고 실행합니다
 ```
 
 검사:
