@@ -29,7 +29,7 @@ cd FreeTypeLess
 ```
 
 - 처음 빌드는 몇 분 걸립니다.
-- 개발 도구가 없다는 안내가 나오면 `xcode-select --install`로 Command Line Tools를 설치한 뒤 다시 실행하세요. Swift 6.2 이상이 필요합니다.
+- 개발 도구가 없다는 안내가 나오면 `xcode-select --install`로 Command Line Tools를 설치한 뒤 다시 실행하세요. Swift 6.0 이상이 필요합니다 (`swift --version`으로 확인).
 - 새 버전으로 올릴 때는 `git pull` 후 `./scripts/install.sh`를 다시 실행합니다. 이때 손쉬운 사용과 마이크 권한을 다시 허용해야 합니다.
 
 설치가 끝나면 메뉴 막대에 마이크 아이콘이 생기고 "설정 및 안내" 창이 뜹니다. 창의 순서대로 진행합니다.
@@ -76,7 +76,8 @@ cd FreeTypeLess
 
 ## 개발
 
-Xcode 없이 Command Line Tools(Swift 6.2 이상)만으로 빌드합니다.
+Xcode 없이 Command Line Tools(Swift 6.0 이상)만으로 빌드합니다.
+Swift 6.2 이상에서는 받아쓰기에 필요한 부분만 빌드하고(`Package@swift-6.2.swift`), 6.0~6.1에서는 라이브러리 전체를 빌드해 시간이 더 걸립니다(`Package.swift`).
 
 ```bash
 ./scripts/build-app.sh          # dist/FreeTypeLess.app 만 만듭니다 (설치하지 않음)

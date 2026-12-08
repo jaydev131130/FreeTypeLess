@@ -11,7 +11,7 @@ set -euo pipefail
 APP_NAME="FreeTypeLess.app"
 BUNDLE_ID="local.badasseugi"
 MIN_SWIFT_MAJOR=6
-MIN_SWIFT_MINOR=2
+MIN_SWIFT_MINOR=0
 MIN_MACOS_MAJOR=14
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
