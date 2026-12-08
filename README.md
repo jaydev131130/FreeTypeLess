@@ -1,0 +1,114 @@
+# FreeTypeLess
+
+Hold **Fn**, speak, release — your words are typed at the cursor in any Mac app.
+Speech is transcribed on your Mac. No account, no subscription, no audio leaves the device.
+
+Fn을 누른 채 말하고 떼면, 어느 앱에서든 커서 위치에 글이 들어가는 Mac용 받아쓰기 앱입니다.
+음성 인식은 Mac 안에서 처리되며, 계정도 요금도 없고 음성이 기기 밖으로 나가지 않습니다.
+
+> FreeTypeLess is an independent project. It is not affiliated with, endorsed by, or sponsored by
+> Typeless, Cohere, FluidInference or Apple.
+
+## 요구 사항
+
+- Apple Silicon Mac (M1 이상)
+- macOS 14 이상 (macOS 26에서만 시험했습니다)
+- 마이크 (Mac mini 등은 외부 마이크 필요)
+- 첫 실행 때 모델을 내려받을 인터넷 연결 (약 505MB, 한 번만)
+
+## 설치
+
+1. [Releases](../../releases)에서 `FreeTypeLess.zip`을 받아 압축을 풀고 `/Applications`로 옮깁니다.
+2. 처음 열 때 macOS가 막으면 **시스템 설정 > 개인정보 보호 및 보안** 맨 아래의 **그래도 열기**를 누릅니다.
+   이 앱은 Apple 공증을 받지 않았습니다.
+3. 메뉴 막대에 마이크 아이콘이 생기고 "설정 및 안내" 창이 뜹니다. 창의 순서대로 진행합니다.
+   - 마이크 권한 허용
+   - 모델 다운로드와 준비
+   - 손쉬운 사용 권한 허용 (Fn 감지와 자동 붙여넣기에 필요)
+   - **시스템 설정 > 키보드 > "🌐 키를 누를 때"를 "아무것도 안 함"으로 변경**
+     (바꾸지 않으면 Fn을 뗄 때 이모지 창이나 입력 소스 전환이 함께 실행됩니다)
+
+## 사용법
+
+- 아무 앱에서 **Fn을 누르고 있는 동안** 말하고, 떼면 글이 들어갑니다.
+- 녹음 중이나 변환 중에 **Esc**를 누르면 취소됩니다.
+- 메뉴 막대 아이콘 > 설정에서 바꿀 수 있는 것
+  - 단축키: Fn, 오른쪽 ⌥, 오른쪽 ⌘, `⌃⌥D`, `⌃⌥R`, `⌥Space`
+  - 방식: 누르는 동안 녹음 / 눌러서 시작, 다시 눌러서 끝
+  - 언어: 한국어, 영어, 자동 감지
+  - 문체: 깔끔하게(군말 제거) / 말한 그대로
+- Apple 키보드가 아니면 Fn이 Mac에 전달되지 않을 수 있습니다. 그때는 오른쪽 ⌥나 오른쪽 ⌘를 고르세요.
+- 자주 틀리는 단어는 메뉴의 "단어 교정표 열기"에서 규칙을 추가합니다.
+
+```json
+{ "replacements": [ { "from": "리드미", "to": "README" } ] }
+```
+
+자세한 내용은 [docs/usage.md](docs/usage.md)를 참고하세요.
+
+## 개인정보
+
+- 음성과 받아쓴 글은 Mac 밖으로 나가지 않습니다. 네트워크는 첫 실행 때 모델을 받는 데만 씁니다.
+- 음성은 메모리에만 두고 받아쓰기 직후 버립니다. 파일로 저장하지 않습니다.
+- 로그에는 상태, 길이, 소요 시간만 남깁니다. 받아쓴 글은 남기지 않습니다.
+- 글을 넣을 때 클립보드를 잠시 사용한 뒤 원래 내용으로 되돌립니다.
+- 손쉬운 사용 권한은 Fn 키 감지와 붙여넣기 키 입력을 보내는 데만 씁니다.
+
+## 한계
+
+- 말한 내용을 AI가 다시 써 주지 않습니다 (말 바꾼 부분 정리, 서식 지정 없음).
+- 말하는 동안 글이 실시간으로 보이지 않습니다. 떼고 나서 한 번에 들어갑니다.
+- 지원 언어는 모델이 지원하는 14개이며, 이 앱의 설정에는 한국어·영어·자동 감지만 있습니다.
+- 한국어와 영어가 섞인 말에서는 영어 단어가 틀릴 수 있습니다. 단어 교정표로 보완하세요.
+- 실기기 시험은 Apple M1, macOS 26에서만 했습니다.
+
+## 직접 빌드하기
+
+Xcode 없이 Command Line Tools(Swift 6.2 이상)만으로 빌드합니다.
+
+```bash
+git clone https://github.com/jaydev131130/FreeTypeLess.git
+cd FreeTypeLess
+./scripts/build-app.sh          # dist/FreeTypeLess.app 과 dist/FreeTypeLess.zip 을 만듭니다
+```
+
+검사:
+
+```bash
+swift run CoreChecks                          # 순수 로직 검사
+.build/release/Badasseugi --selftest          # 화면 조정 로직 검사 (가짜 구현 사용)
+swift run -c release DictateCLI <음성 파일>    # 실제 모델로 받아쓰기
+```
+
+기본은 임시(ad-hoc) 서명이라, 다시 빌드하면 손쉬운 사용·마이크 권한을 다시 줘야 합니다.
+권한이 켜진 것처럼 보여도 동작하지 않으면 다음을 실행한 뒤 다시 허용하세요.
+
+```bash
+tccutil reset Accessibility local.badasseugi
+```
+
+### 구조
+
+| 폴더 | 내용 |
+|---|---|
+| `Sources/DictationCore` | 상태 전이, 단어 교정, 글 정리, 붙여넣기 판단 (Foundation만 사용) |
+| `Sources/DictationEngine` | 모델 다운로드·로딩, 음성을 글로 변환 |
+| `Sources/DictationMac` | 마이크 녹음, 단축키 감지, 클립보드·붙여넣기, 권한 |
+| `Sources/Badasseugi` | 메뉴 막대, 상태 표시, 설정 및 안내 창 (앱 실행 파일) |
+| `Sources/DictateCLI` | 음성 파일을 받아쓰는 명령줄 도구 |
+| `Sources/CoreChecks` | 순수 로직 검사 프로그램 |
+
+## 사용한 것
+
+- 음성 인식 모델: [Cohere Transcribe 2.0 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano), Cohere 제작, Apache 2.0
+- Core ML 변환본: [FluidInference/cohere-transcribe-2.0-nano-coreml](https://huggingface.co/FluidInference/cohere-transcribe-2.0-nano-coreml), Apache 2.0
+- 실행 라이브러리: [FluidAudio](https://github.com/FluidInference/FluidAudio), Apache 2.0
+
+모델은 앱에 들어 있지 않고, 첫 실행 때 위 Hugging Face 저장소에서 내려받습니다.
+
+## 라이선스
+
+Apache License 2.0. [LICENSE](LICENSE)와 [NOTICE](NOTICE)를 참고하세요.
+제3자 라이선스 전문은 [licenses/](licenses/)에 있고, 앱 묶음의 `Contents/Resources`에도 들어 있습니다.
+
+이 소프트웨어는 어떠한 보증도 없이 "있는 그대로" 제공됩니다.

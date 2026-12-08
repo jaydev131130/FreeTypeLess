@@ -1,0 +1,12 @@
+# 빌드 결과물
+.build/
+.build-*/
+dist/
+*.xcodeproj
+.swiftpm/
+
+# 서명용 키체인과 암호 (절대 올리지 않는다)
+.signing/
+
+# macOS
+.DS_Store
