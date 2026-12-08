@@ -1,12 +1,11 @@
 #!/bin/bash
-# release 빌드 → .app 조립 → 임시(ad-hoc) 서명 → zip
+# release 빌드 → .app 조립 → 서명
 # 사용법: scripts/build-app.sh
 set -euo pipefail
 
 PRODUCT="Badasseugi"        # Swift 패키지의 빌드 대상 이름
 EXECUTABLE="FreeTypeLess"   # 앱 묶음 안의 실행 파일 이름 (Info.plist의 CFBundleExecutable과 같아야 한다)
 APP_NAME="FreeTypeLess.app"
-ZIP_NAME="FreeTypeLess.zip"
 BUNDLE_ID="local.badasseugi"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -18,7 +17,7 @@ cd "$ROOT"
 swift build -c release --product "$PRODUCT"
 BIN_DIR="$(swift build -c release --show-bin-path)"
 
-rm -rf "$APP" "$DIST/$ZIP_NAME" "$DIST/Badasseugi.app" "$DIST/Badasseugi.zip" "$DIST/보이스 키보드.app" "$DIST/VoiceKeyboard.zip"
+rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/$PRODUCT" "$APP/Contents/MacOS/$EXECUTABLE"
 cp "$ROOT/scripts/Info.plist" "$APP/Contents/Info.plist"
@@ -53,6 +52,4 @@ else
 fi
 codesign --verify --strict --verbose=2 "$APP"
 
-ditto -c -k --keepParent "$APP" "$DIST/$ZIP_NAME"
-shasum -a 256 "$DIST/$ZIP_NAME"
 echo "완료: $APP"

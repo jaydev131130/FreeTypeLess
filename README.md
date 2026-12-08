@@ -16,9 +16,10 @@ Fn을 누른 채 말하고 떼면, 어느 앱에서든 커서 위치에 글이 �
 - 마이크 (Mac mini 등은 외부 마이크 필요)
 - 첫 실행 때 모델을 내려받을 인터넷 연결 (약 505MB, 한 번만)
 
-## 설치 (직접 빌드, 권장)
+## 설치
 
-자기 Mac에서 빌드한 앱에는 "Apple could not verify…" 경고가 뜨지 않습니다.
+빌드된 앱 파일은 배포하지 않습니다. 자기 Mac에서 직접 빌드해 설치합니다.
+직접 빌드한 앱에는 macOS의 "Apple could not verify…" 경고가 뜨지 않습니다.
 터미널에서 아래 세 줄을 실행하면 빌드해서 `/Applications`에 설치하고 실행합니다.
 
 ```bash
@@ -38,12 +39,6 @@ cd FreeTypeLess
 - 손쉬운 사용 권한 허용 (Fn 감지와 자동 붙여넣기에 필요)
 - **시스템 설정 > 키보드 > "🌐 키를 누를 때"를 "아무것도 안 함"으로 변경**
   (바꾸지 않으면 Fn을 뗄 때 이모지 창이나 입력 소스 전환이 함께 실행됩니다)
-
-### 빌드된 앱을 받아 쓰는 경우
-
-[Releases](../../releases)의 `FreeTypeLess.zip`은 Apple 공증을 받지 않아 처음 열 때 macOS가 막습니다.
-**시스템 설정 > 개인정보 보호 및 보안** 맨 아래의 **그래도 열기**를 누르거나, 앱을 `/Applications`로 옮긴 뒤
-`xattr -dr com.apple.quarantine /Applications/FreeTypeLess.app`을 실행해야 합니다. 번거로우면 위의 직접 빌드를 쓰세요.
 
 ## 사용법
 
@@ -84,7 +79,7 @@ cd FreeTypeLess
 Xcode 없이 Command Line Tools(Swift 6.2 이상)만으로 빌드합니다.
 
 ```bash
-./scripts/build-app.sh          # dist/FreeTypeLess.app 과 dist/FreeTypeLess.zip 만 만듭니다 (설치하지 않음)
+./scripts/build-app.sh          # dist/FreeTypeLess.app 만 만듭니다 (설치하지 않음)
 ./scripts/install.sh            # 빌드해서 /Applications에 설치하고 실행합니다
 ```
 
