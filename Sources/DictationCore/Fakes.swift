@@ -1,7 +1,5 @@
 import Foundation
 
-// 실제 시스템 없이 화면과 조정자를 만들고 검사하기 위한 가짜 구현.
-
 public struct FakeTranscriber: Transcribing {
     public let text: String
     public let delaySeconds: Double

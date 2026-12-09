@@ -1,9 +1,8 @@
 import AVFoundation
 import DictationCore
 
-/// AVAudioEngine으로 마이크를 받는다. 오디오는 메모리에만 두고 파일로 저장하지 않는다.
 public final class MicRecorder: AudioCapturing {
-    private static let levelInterval: TimeInterval = 0.05  // 20Hz
+    private static let levelInterval: TimeInterval = 0.05
 
     public var onLevel: (@MainActor @Sendable (Float) -> Void)?
     public var onFailure: (@MainActor @Sendable (RecorderError) -> Void)?
@@ -20,7 +19,6 @@ public final class MicRecorder: AudioCapturing {
             throw RecorderError.permissionDenied
         }
         discard()
-        // 녹음마다 새 엔진을 만든다. 쉬는 동안 장치가 바뀌어도 낡은 포맷이 남지 않는다.
         let engine = AVAudioEngine()
         let format = engine.inputNode.inputFormat(forBus: 0)
         guard format.channelCount > 0, format.sampleRate > 0 else { throw RecorderError.noInputDevice }
@@ -75,7 +73,6 @@ public final class MicRecorder: AudioCapturing {
         }
     }
 
-    /// 격리 없는 static 함수에서 만들어 오디오 스레드에서 안전하게 불리게 한다.
     private nonisolated static func makeTap(
         buffer: SampleAccumulator, interval: TimeInterval, sink: @escaping @Sendable (Float) -> Void
     ) -> AVAudioNodeTapBlock {
@@ -88,8 +85,6 @@ public final class MicRecorder: AudioCapturing {
         }
     }
 
-    /// 장치 설정이 바뀌어도(예: AirPods 프로필 전환) 지금까지 받은 소리는 유지한다.
-    /// 엔진이 멈췄고 받은 소리도 없을 때만 실패로 알린다.
     private func observeConfigurationChange(of engine: AVAudioEngine) {
         configObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
@@ -110,7 +105,6 @@ public final class MicRecorder: AudioCapturing {
     }
 }
 
-/// 오디오 스레드에서 호출 빈도를 제한한다.
 private final class LevelGate: @unchecked Sendable {
     private let interval: TimeInterval
     private var last: TimeInterval = 0

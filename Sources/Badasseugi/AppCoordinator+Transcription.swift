@@ -2,7 +2,6 @@ import DictationCore
 import Foundation
 
 extension AppCoordinator {
-    /// 마지막 음절이 잘리지 않게 꼬리 시간만큼 더 녹음한 뒤 멈추고 변환한다.
     func stopRecordingAndTranscribe() {
         cancelMaxDurationTask()
         let id = UUID()
@@ -26,7 +25,6 @@ extension AppCoordinator {
         }
         let settings = state.settings
         let request = TranscriptionRequest(audio: audio, language: settings.language, style: settings.style)
-        // 녹음 데이터는 요청에만 담겨 이 작업이 끝나면 사라진다.
         do {
             let output = try await dependencies.transcriber.transcribe(request)
             finishTranscription(output, id: id)
@@ -41,7 +39,6 @@ extension AppCoordinator {
         transcriptionTask?.cancel()
         transcriptionTask = nil
         transcriptionID = UUID()
-        // 꼬리 대기 중이면 녹음기가 아직 돌고 있으므로 버린다.
         if isTailPending {
             isTailPending = false
             dependencies.recorder.cancel()
@@ -60,8 +57,6 @@ extension AppCoordinator {
         log.error("transcription failed")
         send(.transcriptionFailed)
     }
-
-    // MARK: - 최대 녹음 시간
 
     func startMaxDurationTimer() {
         cancelMaxDurationTask()

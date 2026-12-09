@@ -15,7 +15,8 @@ It includes or depends on the following third-party work:
   Speech recognition model by Cohere, licensed under the Apache License, Version 2.0.
   Core ML conversion by FluidInference
   (https://huggingface.co/FluidInference/cohere-transcribe-2.0-nano-coreml), Apache-2.0.
-  The model is not bundled; the application downloads it on first launch.
+  The model is not bundled; the application downloads a pinned revision when no
+  verified copy is present and checks every file against a SHA-256 list before use.
 
 FreeTypeLess is an independent project. It is not affiliated with, endorsed by,
 or sponsored by Typeless, Cohere, FluidInference or Apple. Names of other

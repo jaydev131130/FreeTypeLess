@@ -2,14 +2,12 @@ import Carbon.HIToolbox
 import DictationCore
 import Foundation
 
-/// Carbon 단축키 등록부. C 콜백은 문맥을 잡지 않으므로 static으로 이벤트를 넘긴다.
 enum CarbonHotkeys {
     static let mainID: UInt32 = 1
     static let escapeID: UInt32 = 2
     static let escapeKeyCode: UInt32 = 53
-    private static let signature: OSType = 0x4244_5347  // 'BDSG'
+    private static let signature: OSType = 0x4244_5347
 
-    /// 메인 액터에서만 읽고 쓴다.
     @MainActor static var sink: (@MainActor (HotkeyEvent) -> Void)?
     private static var handlerInstalled = false
 
@@ -45,7 +43,6 @@ enum CarbonHotkeys {
     }
 }
 
-/// 문맥을 잡지 않는 C 콜백. 이벤트를 받은 순서대로 메인 큐에 넘긴다.
 private func carbonCallback(
     _: EventHandlerCallRef?, _ event: EventRef?, _: UnsafeMutableRawPointer?
 ) -> OSStatus {

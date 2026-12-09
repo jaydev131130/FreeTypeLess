@@ -1,7 +1,6 @@
 import DictationCore
 import Foundation
 
-/// 설정 변경과 단축키 재등록.
 @MainActor enum SettingsChecks {
     static func run(_ h: CheckHarness) async {
         let rig = SelfTestRig()

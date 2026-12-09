@@ -1,6 +1,5 @@
 import Foundation
 
-/// 화면 아래 표시에 띄울 내용.
 public enum HUDContent: Sendable, Equatable {
     case recording
     case transcribing
@@ -43,11 +42,9 @@ public enum DictationEvent: Sendable, Equatable {
     case hotkeyPressed(at: Date, frontApp: FrontApp?, microphone: PermissionStatus)
     case hotkeyReleased(at: Date)
     case escapePressed
-    /// Fn 등을 누른 채 다른 키를 눌렀다 (일반 단축키).
     case hotkeyInterrupted
     case maxDurationReached
     case recorderFailed(RecorderError)
-    /// 교정표까지 적용한 받아쓰기 결과. 말이 없었으면 빈 문자열.
     case transcriptionFinished(text: String)
     case transcriptionFailed
     case inserted(InsertionOutcome)
@@ -56,14 +53,12 @@ public enum DictationEvent: Sendable, Equatable {
     case systemWillSleep
 }
 
-/// 조정자가 실행할 일. 상태 전이 함수는 이것만 돌려주고 직접 실행하지 않는다.
 public enum DictationEffect: Sendable, Equatable {
     case startRecording
     case stopRecordingAndTranscribe
     case cancelRecording
     case cancelTranscription
     case insert(InsertionRequest)
-    /// hideAfter가 nil이면 다음 표시가 올 때까지 유지한다.
     case showHUD(HUDContent, hideAfter: Double?)
     case play(SoundCue)
     case captureEscape(Bool)
@@ -80,7 +75,6 @@ public enum HUDDuration {
 }
 
 public enum DictationReducer {
-    /// 순수 함수: 현재 상태와 사건을 받아 다음 상태와 할 일을 돌려준다.
     public static func reduce(_ state: DictationState, _ event: DictationEvent) -> (DictationState, [DictationEffect]) {
         switch event {
         case let .hotkeyPressed(at, frontApp, microphone):
@@ -103,7 +97,6 @@ public enum DictationReducer {
             guard case .transcribing = state.phase else { return (state, []) }
             return (with(state, phase: .idle), [.captureEscape(false)] + sound(.error, state) + [.showHUD(.failed, hideAfter: HUDDuration.long)])
         case let .inserted(outcome):
-            // 그 사이 다음 녹음이 시작됐으면 그 표시를 덮지 않는다.
             guard state.phase == .idle else { return (state, []) }
             return (state, insertedEffects(outcome))
         case let .modelStateChanged(model):
@@ -135,7 +128,6 @@ public enum DictationReducer {
         case .transcribing:
             return (state, [])
         case let .recording(_, recordingApp):
-            // 누르는 동안 방식에서는 키 반복 입력이므로 무시한다.
             guard state.settings.trigger == .toggle else { return (state, []) }
             return stopAndTranscribe(state, frontApp: recordingApp)
         case .idle:
@@ -149,7 +141,6 @@ public enum DictationReducer {
                 return (state, [.requestMicrophone, .showHUD(.microphoneNeeded, hideAfter: HUDDuration.long)])
             case .granted:
                 let next = with(state, phase: .recording(startedAt: at, frontApp: frontApp))
-                // 시작음이 녹음에 덜 섞이도록 녹음을 켜기 전에 낸다.
                 return (next, sound(.start, state) + [.startRecording, .captureEscape(true), .showHUD(.recording, hideAfter: nil)])
             }
         }
@@ -182,7 +173,6 @@ public enum DictationReducer {
         case .recording: stop = .cancelRecording
         case .transcribing: stop = .cancelTranscription
         }
-        // 조용한 취소는 표시를 바로 숨긴다.
         let notice = DictationEffect.showHUD(.cancelled, hideAfter: showNotice ? HUDDuration.brief : 0)
         return (with(state, phase: .idle), [stop, .captureEscape(false), notice])
     }
@@ -202,7 +192,6 @@ public enum DictationReducer {
     }
 
     private static func finished(_ state: DictationState, text: String) -> (DictationState, [DictationEffect]) {
-        // 취소된 뒤 늦게 도착한 결과는 버린다.
         guard case let .transcribing(frontApp) = state.phase else { return (state, []) }
         let cleaned = TextSanitizer.clean(text)
         guard !cleaned.isEmpty else {
@@ -225,6 +214,5 @@ public enum DictationReducer {
 }
 
 extension RecordedAudio {
-    /// 말이 없었다고 볼 만큼 조용한지.
     public var isSilent: Bool { samples.isEmpty || peakLevel < Limits.silencePeakLevel }
 }

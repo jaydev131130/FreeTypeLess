@@ -1,7 +1,6 @@
 import DictationCore
 import Foundation
 
-/// 녹음 꼬리, 손쉬운 사용 재등록, 🌐 키 충돌 감지.
 @MainActor enum TailAndAccessibilityChecks {
     private static let tailSeconds: Double = 0.2
     private static let settleNanoseconds: UInt64 = 400_000_000

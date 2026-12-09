@@ -1,7 +1,6 @@
 import DictationCore
 
 extension HUDContent {
-    /// 문구 옆에 놓는 SF Symbol 이름.
     var symbolName: String {
         switch self {
         case .recording: return "mic.fill"

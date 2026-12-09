@@ -1,7 +1,6 @@
 import DictationCore
 import SwiftUI
 
-/// "설정 및 안내" 창의 내용. 한 줄 세로 열.
 struct OnboardingView: View {
     @ObservedObject var coordinator: AppCoordinator
     @State private var microphone: PermissionStatus

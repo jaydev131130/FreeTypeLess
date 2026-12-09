@@ -1,7 +1,6 @@
 import DictationCore
 import Foundation
 
-/// 가짜 장치를 모두 쥐고 조정자를 돌려 보는 시험대.
 @MainActor final class SelfTestRig {
     nonisolated static let transcript = "안녕하세요,\n 테스트입니다."
     nonisolated static let sanitized = "안녕하세요, 테스트입니다."
@@ -41,7 +40,6 @@ import Foundation
     var isIdle: Bool { phase == .idle }
     var isTranscribing: Bool { if case .transcribing = phase { return true } else { return false } }
 
-    /// 시작하고 모델이 준비될 때까지 기다린다.
     func startAndWaitReady() async -> Bool {
         coordinator.start()
         return await waitUntil { coordinator.state.model == .ready }

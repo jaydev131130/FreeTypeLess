@@ -1,7 +1,6 @@
 import AppKit
 import DictationCore
 
-/// 상태별 메뉴 막대 아이콘 (SF Symbols).
 enum StatusIcon {
     static func image(phase: Phase, model: ModelState) -> NSImage? {
         let (name, tint) = descriptor(phase: phase, model: model)

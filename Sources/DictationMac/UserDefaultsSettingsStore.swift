@@ -3,7 +3,6 @@ import Foundation
 
 public final class UserDefaultsSettingsStore: SettingsStoring, @unchecked Sendable {
     private static let key = "badasseugi.settings"
-    // UserDefaults는 스레드 안전하다.
     private let defaults: UserDefaults
 
     public init(defaults: UserDefaults = .standard) {

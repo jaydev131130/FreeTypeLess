@@ -29,3 +29,10 @@ release/
 *.provisionprofile
 .env
 .env.*
+
+# 배포 묶음과 개인 금지어 목록
+*.zip
+*.dmg
+*.pkg
+.netrc
+.security-denylist

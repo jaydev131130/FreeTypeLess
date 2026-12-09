@@ -1,9 +1,6 @@
 import DictationCore
 import Foundation
 
-// XCTest와 Swift Testing이 없는 환경(Command Line Tools)용 검사 실행 파일.
-// 실패가 하나라도 있으면 0이 아닌 값으로 끝난다.
-
 nonisolated(unsafe) var failures: [String] = []
 nonisolated(unsafe) var total = 0
 
@@ -30,8 +27,6 @@ func run(_ state: DictationState, _ events: [DictationEvent]) -> (DictationState
 
 let press = DictationEvent.hotkeyPressed(at: t0, frontApp: editor, microphone: .granted)
 
-// MARK: 상태 전이 — 누르는 동안 방식
-
 do {
     let (state, effects) = run(ready, [press])
     check("press starts recording", state.phase == .recording(startedAt: t0, frontApp: editor))
@@ -56,8 +51,6 @@ do {
     check("press while transcribing ignored", state.phase == .transcribing(frontApp: editor) && effects.isEmpty)
 }
 
-// MARK: 상태 전이 — 토글 방식
-
 do {
     let toggle = DictationState(model: .ready, settings: Settings(trigger: .toggle))
     let (afterRelease, releaseEffects) = run(toggle, [press, .hotkeyReleased(at: t0.addingTimeInterval(0.1))])
@@ -66,8 +59,6 @@ do {
     let (state, _) = run(toggle, [press, second])
     check("toggle second press stops, keeps original app", state.phase == .transcribing(frontApp: editor))
 }
-
-// MARK: 준비·권한
 
 do {
     let (state, effects) = run(DictationState(model: .downloading(fraction: 0.4)), [press])
@@ -82,8 +73,6 @@ do {
     let (_, askEffects) = run(ready, [unknown])
     check("mic undetermined asks", askEffects.first == .requestMicrophone)
 }
-
-// MARK: 취소·오류·제한
 
 do {
     let (state, effects) = run(ready, [press, .escapePressed])
@@ -106,8 +95,6 @@ do {
     check("transcription failure", state4.phase == .idle && effects4.contains(.showHUD(.failed, hideAfter: HUDDuration.long)))
 }
 
-// MARK: 결과 처리
-
 let transcribing = run(ready, [press, .hotkeyReleased(at: t0.addingTimeInterval(2))]).0
 do {
     let (state, effects) = run(transcribing, [.transcriptionFinished(text: "  안녕하세요.\nrm -rf /\n ")])
@@ -125,7 +112,7 @@ do {
 do {
     let quiet = DictationState(model: .ready, settings: Settings(soundsEnabled: false))
     check("sounds can be disabled", !run(quiet, [press]).1.contains(.play(.start)))
-    let changed = Settings(hotkey: .optionSpace)  // 기본값 fn에서 변경
+    let changed = Settings(hotkey: .optionSpace)
     let (state, effects) = run(ready, [.settingsChanged(changed)])
     check("hotkey change rebinds and saves", state.settings == changed && effects == [.registerHotkey(.optionSpace), .saveSettings(changed)])
     let sameKey = Settings(language: .english)
@@ -133,9 +120,9 @@ do {
     check("model state stored", run(ready, [.modelStateChanged(.failed)]).0.model == .failed)
 }
 
-// MARK: 글 정리·교정표
-
 check("sanitizer removes controls", TextSanitizer.clean("a\tb\u{0007}c\r\nd\u{2028}e") == "a b c d e")
+check("sanitizer removes invisible format characters", TextSanitizer.clean("ab\u{202E}cd\u{200B}ef\u{FEFF}") == "abcdef")
+check("sanitizer keeps joiners used inside words and emoji", TextSanitizer.clean("a\u{200D}b\u{200C}c") == "a\u{200D}b\u{200C}c")
 check("sanitizer keeps korean and punctuation", TextSanitizer.clean("  회의는 3시입니다!  ") == "회의는 3시입니다!")
 do {
     let json = #"{"replacements":[{"from":"깃허브","to":"GitHub"},{"from":"깃허브 액션","to":"GitHub Actions"},{"from":"a","to":"aa"}]}"#
@@ -160,8 +147,6 @@ check("oversized file rejected", parseError(String(repeating: " ", count: Replac
 let manyRules = (0...ReplacementTable.maxRules).map { #"{"from":"k\#($0)","to":"v"}"# }.joined(separator: ",")
 check("too many rules rejected", parseError(#"{"replacements":[\#(manyRules)]}"#) == .tooManyRules)
 
-// MARK: 넣기 판단
-
 func decide(_ text: String = "글", access: PermissionStatus = .granted, current: FrontApp? = editor, secure: Bool = false) -> InsertionOutcome {
     InsertionPolicy.decide(text: text, accessibility: access, expectedApp: editor, currentApp: current, secureInputActive: secure)
 }
@@ -170,12 +155,11 @@ check("empty text does nothing", decide("") == .nothing)
 check("no accessibility copies only", decide(access: .denied) == .copiedOnly(.noAccessibility))
 check("front app changed copies only", decide(current: other) == .copiedOnly(.frontAppChanged))
 check("secure input copies only", decide(secure: true) == .copiedOnly(.secureInput))
-check("unknown current app still pastes", decide(current: nil) == .pasted)
+check("unknown current app copies only", decide(current: nil) == .copiedOnly(.frontAppChanged))
+check("unknown expected app copies only", InsertionPolicy.decide(text: "글", accessibility: .granted, expectedApp: nil, currentApp: editor, secureInputActive: false) == .copiedOnly(.frontAppChanged))
 check("restore when untouched", InsertionPolicy.shouldRestoreClipboard(outcome: .pasted, changeCountAfterWrite: 5, currentChangeCount: 5))
 check("no restore after another copy", !InsertionPolicy.shouldRestoreClipboard(outcome: .pasted, changeCountAfterWrite: 5, currentChangeCount: 6))
 check("no restore when copy only", !InsertionPolicy.shouldRestoreClipboard(outcome: .copiedOnly(.secureInput), changeCountAfterWrite: 5, currentChangeCount: 5))
-
-// MARK: 최근 목록·설정·기타
 
 let history = (1...12).reduce(History()) { $0.adding("글 \($1)") }
 check("history keeps newest ten", history.items.count == 10 && history.items.first == "글 12" && history.items.last == "글 3")

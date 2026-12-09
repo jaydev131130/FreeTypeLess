@@ -3,8 +3,6 @@ import DictationEngine
 import FluidAudio
 import Foundation
 
-// 엔진 end-to-end 확인용: 오디오 파일 -> 글. 글만 stdout, 나머지는 stderr.
-
 struct CLIFailure: Error { let message: String }
 
 struct Options {
@@ -80,7 +78,6 @@ func prepareModel(_ transcriber: NanoTranscriber) async throws {
     guard box.last == .ready else { throw CLIFailure(message: "모델을 준비하지 못했습니다") }
 }
 
-/// 같은 상태 문구를 반복해 찍지 않으려는 보관함.
 final class LastState: @unchecked Sendable {
     private let lock = NSLock()
     private var state: ModelState = .notReady

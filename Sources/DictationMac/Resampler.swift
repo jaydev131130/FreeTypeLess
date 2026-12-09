@@ -2,7 +2,6 @@ import AVFoundation
 import DictationCore
 import FluidAudio
 
-/// 하드웨어 샘플레이트의 모노 샘플을 16kHz로 바꾼다.
 enum Resampler {
     static func toRecognitionRate(_ samples: [Float], from rate: Double) -> [Float] {
         guard rate != RecordedAudio.sampleRate else { return samples }

@@ -1,6 +1,5 @@
 import AppKit
 
-/// 눌렀을 때 클로저를 실행하는 메뉴 항목.
 @MainActor final class ActionMenuItem: NSMenuItem {
     private let handler: () -> Void
 

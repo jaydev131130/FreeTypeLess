@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// 단계 하나: 완료 표시, 제목, 설명 칸.
 struct StepRow<Content: View>: View {
     let title: String
     let isDone: Bool

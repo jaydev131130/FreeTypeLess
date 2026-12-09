@@ -1,13 +1,14 @@
 import Foundation
 
 public enum TextSanitizer {
-    /// 줄바꿈과 제어 문자를 공백으로 바꾸고, 겹친 공백을 하나로 줄이고, 앞뒤를 다듬는다.
-    /// 터미널에 붙여넣어도 명령이 실행되지 않게 하려는 것이다.
+    private static let joiners: Set<Unicode.Scalar> = ["\u{200C}", "\u{200D}"]
+
     public static func clean(_ text: String) -> String {
         let spaced = String(
-            text.unicodeScalars.map { scalar -> Character in
+            text.unicodeScalars.compactMap { scalar -> Character? in
                 switch scalar.properties.generalCategory {
                 case .control, .lineSeparator, .paragraphSeparator: return " "
+                case .format: return joiners.contains(scalar) ? Character(scalar) : nil
                 default: return Character(scalar)
                 }
             })
@@ -33,7 +34,6 @@ public enum ReplacementError: Error, Sendable, Equatable {
     case emptyFrom
 }
 
-/// 사용자 단어 교정표. 글자 그대로 일치하는 치환만 한다 (정규식 없음).
 public struct ReplacementTable: Sendable, Equatable {
     public static let maxFileBytes = 256 * 1024
     public static let maxRules = 1_000
@@ -66,12 +66,10 @@ public struct ReplacementTable: Sendable, Equatable {
                 throw ReplacementError.ruleTooLong
             }
         }
-        // 긴 규칙을 먼저 맞춰 본다 ("깃허브 액션"이 "깃허브"보다 우선).
         let ordered = file.replacements.sorted { $0.from.count > $1.from.count }
         return ReplacementTable(rules: ordered)
     }
 
-    /// 왼쪽부터 한 번만 훑는다. 치환된 결과는 다시 치환하지 않는다.
     public func apply(to text: String) -> String {
         guard !rules.isEmpty else { return text }
         var output = ""
@@ -89,7 +87,6 @@ public struct ReplacementTable: Sendable, Equatable {
     }
 }
 
-/// 글을 붙여넣을지, 복사만 할지, 아무것도 안 할지 정한다.
 public enum InsertionPolicy {
     public static func decide(
         text: String,
@@ -101,13 +98,12 @@ public enum InsertionPolicy {
         guard !text.isEmpty else { return .nothing }
         guard accessibility == .granted else { return .copiedOnly(.noAccessibility) }
         guard !secureInputActive else { return .copiedOnly(.secureInput) }
-        if let expectedApp, let currentApp, expectedApp.pid != currentApp.pid {
+        guard let expectedApp, let currentApp, expectedApp.pid == currentApp.pid else {
             return .copiedOnly(.frontAppChanged)
         }
         return .pasted
     }
 
-    /// 붙여넣은 뒤 원래 클립보드로 되돌릴지. 그 사이 다른 복사가 있었으면 되돌리지 않는다.
     public static func shouldRestoreClipboard(
         outcome: InsertionOutcome, changeCountAfterWrite: Int, currentChangeCount: Int
     ) -> Bool {
@@ -115,7 +111,6 @@ public enum InsertionPolicy {
     }
 }
 
-/// 최근 받아쓰기 목록. 메모리에만 둔다.
 public struct History: Sendable, Equatable {
     public let items: [String]
 

@@ -43,7 +43,6 @@ public final class SystemHotkeyMonitor: HotkeyMonitoring {
         setEscapeCaptured(false)
     }
 
-    /// 권한이 없어도 모니터는 건다. 나중에 권한을 주면 바로 동작한다.
     private func registerModifierOnly(keyCode: UInt16) -> HotkeyRegistration {
         let emit: @MainActor (HotkeyEvent) -> Void = { [weak self] event in self?.onEvent?(event) }
         guard let watcher = ModifierKeyWatcher(keyCode: keyCode, emit: emit) else { return .failed }

@@ -1,6 +1,5 @@
 import Foundation
 
-/// 녹음 스레드에서 모은 샘플과 입력 크기를 잠금으로 보호한다.
 final class SampleAccumulator: @unchecked Sendable {
     private let lock = NSLock()
     private let maxSamples: Int
@@ -12,7 +11,6 @@ final class SampleAccumulator: @unchecked Sendable {
         samples.reserveCapacity(min(maxSamples, 16_000 * 30))
     }
 
-    /// 이번 조각의 최대 크기(0...1)를 돌려준다. 상한을 넘는 샘플은 버린다.
     func append(_ pointer: UnsafePointer<Float>, count: Int) -> Float {
         var chunkPeak: Float = 0
         for index in 0..<count { chunkPeak = max(chunkPeak, abs(pointer[index])) }

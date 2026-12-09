@@ -1,7 +1,6 @@
 import DictationCore
 import SwiftUI
 
-/// 작은 알약 모양 표시의 내용. 시스템 글꼴과 SF Symbol만 쓴다.
 struct HUDView: View {
     @ObservedObject var model: HUDModel
 
@@ -57,7 +56,6 @@ private struct LevelBar: View {
     }
 }
 
-/// 녹음 중에만 만들어지므로 대기 중에는 타이머가 없다.
 private struct ElapsedLabel: View {
     let since: Date
     private static let tickSeconds: Double = 0.5

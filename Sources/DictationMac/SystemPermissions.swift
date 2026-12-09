@@ -4,7 +4,6 @@ import AppKit
 import DictationCore
 
 public final class SystemPermissions: PermissionProviding {
-    // kAXTrustedCheckOptionPrompt 의 실제 키 문자열.
     private static let promptOptionKey = "AXTrustedCheckOptionPrompt"
     private static let paneURLs: [SettingsPane: String] = [
         .microphone: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",

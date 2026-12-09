@@ -1,7 +1,6 @@
 import AppKit
 
-/// 메뉴 막대에 보이지 않는 앱이라도 편집 메뉴가 있어야 창 안의 입력 칸에서 ⌘V·⌘C·⌘A가 동작한다.
-/// 시험 받아쓰기 칸에 글이 들어가려면 이 메뉴가 필요하다.
+// 메뉴 막대에 보이지 않는 앱이라도 편집 메뉴가 있어야 창 안의 입력 칸에서 ⌘V·⌘C·⌘A가 동작한다.
 @MainActor enum EditMenu {
     static func install() {
         let edit = NSMenu(title: UIText.editMenu)

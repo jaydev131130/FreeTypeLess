@@ -1,8 +1,6 @@
 import DictationCore
 import Foundation
 
-/// ~/Library/Application Support/Badasseugi/replacements.json 을 읽는다.
-/// 파일 수정 시각이 바뀔 때만 다시 읽고, 깨진 파일이면 마지막 정상 표를 유지한다.
 public final class ReplacementFileStore: @unchecked Sendable {
     private struct Cache {
         var modified: Date?
@@ -19,7 +17,7 @@ public final class ReplacementFileStore: @unchecked Sendable {
 
     public var fileURL: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Badasseugi/replacements.json")
+            .appendingPathComponent("FreeTypeLess/replacements.json")
     }
 
     public func ensureSampleExists() {
@@ -61,7 +59,6 @@ public final class ReplacementFileStore: @unchecked Sendable {
         }
     }
 
-    /// 크기 상한을 넘으면 읽지 않는다. 읽는 중 커진 경우도 상한+1바이트까지만 읽는다.
     private func readCapped(size: Int) throws -> Data {
         guard size <= ReplacementTable.maxFileBytes else { throw ReplacementError.fileTooLarge }
         let handle = try FileHandle(forReadingFrom: fileURL)

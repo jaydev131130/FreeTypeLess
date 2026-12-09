@@ -1,7 +1,5 @@
 import Foundation
 
-// 화면에 보이는 한국어 문구를 한곳에 모은다.
-
 extension HUDContent {
     public var text: String {
         switch self {

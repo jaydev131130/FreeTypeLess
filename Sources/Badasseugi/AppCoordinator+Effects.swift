@@ -1,7 +1,6 @@
 import DictationCore
 
 extension AppCoordinator {
-    /// 효과 하나를 실행한다.
     func perform(_ effect: DictationEffect) {
         let deps = dependencies
         switch effect {

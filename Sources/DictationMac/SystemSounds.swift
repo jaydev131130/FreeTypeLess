@@ -1,7 +1,6 @@
 import AppKit
 import DictationCore
 
-/// 짧고 조용한 기본 효과음.
 public final class SystemSounds: SoundPlaying {
     private static let startName = "Tink"
     private static let stopName = "Pop"

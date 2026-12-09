@@ -1,6 +1,5 @@
 import DictationCore
 
-/// 공유 값을 바꾸지 않고 한 항목만 다른 새 복사본을 만든다.
 extension Settings {
     func with(
         hotkey: HotkeyPreset? = nil, trigger: TriggerMode? = nil, language: DictationLanguage? = nil,

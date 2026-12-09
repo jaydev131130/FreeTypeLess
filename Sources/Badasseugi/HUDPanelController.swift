@@ -7,7 +7,6 @@ private final class NonKeyPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
-/// 포커스를 가져가지 않는 화면 아래 알약 표시.
 @MainActor final class HUDPanelController: HUDPresenting {
     private static let cornerRadius: CGFloat = 18
     private static let bottomMargin: CGFloat = 24
@@ -56,8 +55,6 @@ private final class NonKeyPanel: NSPanel {
         return background
     }
 
-    // MARK: - HUDPresenting
-
     func show(_ content: HUDContent, hideAfter: Double?) {
         hideTask?.cancel()
         hideTask = nil
@@ -85,7 +82,6 @@ private final class NonKeyPanel: NSPanel {
         }
     }
 
-    /// 마우스가 있는 화면의 Dock 위 가운데. 보일 때마다 다시 계산한다.
     private func position(size: NSSize) {
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main

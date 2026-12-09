@@ -1,7 +1,6 @@
 import DictationCore
 import Foundation
 
-/// 정상 흐름과 방식별 동작.
 @MainActor enum FlowChecks {
     static func run(_ h: CheckHarness) async {
         await holdFlow(h)

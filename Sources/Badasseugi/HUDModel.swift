@@ -2,7 +2,6 @@ import Combine
 import DictationCore
 import Foundation
 
-/// HUD 화면이 그리는 값.
 @MainActor final class HUDModel: ObservableObject {
     @Published private(set) var content: HUDContent = .done
     @Published private(set) var level: Float = 0

@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>local.badasseugi</string>
+    <string>io.github.jaydev131130.freetypeless</string>
     <key>CFBundleExecutable</key>
     <string>FreeTypeLess</string>
     <key>CFBundleName</key>

@@ -1,8 +1,6 @@
 import DictationCore
 
-// DictationCore에 없는 화면 문구. 뷰에 직접 쓰지 않고 여기서만 쓴다.
 enum UIText {
-    // 메뉴
     static let recordingStatus = "녹음 중"
     static let transcribingStatus = "변환 중"
     static let recentMenu = "최근 받아쓰기"
@@ -32,7 +30,6 @@ enum UIText {
     static let globeKeyWarning = "🌐 키 설정을 바꿔야 Fn이 제대로 동작합니다"
     static let openKeyboardSettings = "키보드 설정 열기"
 
-    // 안내 창
     static let windowTitle = "FreeTypeLess 설정 및 안내"
     static let refresh = "새로 고침"
     static let currentHotkey = "현재 단축키"
@@ -46,7 +43,7 @@ enum UIText {
     static let retry = "다시 시도"
     static let promptAccessibility = "권한 요청"
     static let accessibilityExplain = "자동 붙여넣기와 Fn 같은 단독 키 단축키에 필요합니다. 건너뛰면 복사만 되고 ⌘V로 붙여넣어야 합니다."
-    static let rebuildNote = "앱을 다시 빌드하거나 교체하면 목록에 켜져 있어도 동작하지 않을 수 있습니다. 목록에서 지우고 다시 추가하세요 (또는 터미널에서 tccutil reset Accessibility local.badasseugi)."
+    static let rebuildNote = "앱을 다시 빌드하거나 교체하면 목록에 켜져 있어도 동작하지 않을 수 있습니다. 목록에서 지우고 다시 추가하세요 (또는 터미널에서 tccutil reset Accessibility io.github.jaydev131130.freetypeless)."
     static let globeKeyDone = "🌐 키가 “아무것도 안 함”으로 설정되어 있습니다"
     static let testHint = "아래 칸을 클릭한 뒤, 단축키를 누른 채 말해 보세요."
     static let granted = "허용됨"

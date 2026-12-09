@@ -2,9 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 import DictationCore
 
-/// 클립보드에 쓰고 ⌘V를 보낸 뒤, 잠시 후 원래 클립보드로 되돌린다.
 public final class PasteInserter: TextInserting {
-    /// 되돌리기를 기다리는 중인 작업과, 사용자의 원래 클립보드.
     private struct PendingRestore {
         let id: Int
         let task: Task<Void, Never>
@@ -23,19 +21,38 @@ public final class PasteInserter: TextInserting {
 
     public func insert(_ request: InsertionRequest) async -> InsertionOutcome {
         let text = request.appendTrailingSpace && !request.text.isEmpty ? request.text + " " : request.text
-        let outcome = InsertionPolicy.decide(
+        let outcome = decide(request)
+        let final = await perform(outcome, text: text, request: request)
+        Log.notice("글 넣기 결과: \(String(describing: final)) (\(text.count)자)")
+        return final
+    }
+
+    private func decide(_ request: InsertionRequest) -> InsertionOutcome {
+        InsertionPolicy.decide(
             text: request.text,
             accessibility: permissions.accessibility,
             expectedApp: request.expectedApp,
             currentApp: frontApp.current(),
             secureInputActive: IsSecureEventInputEnabled())
+    }
+
+    private func perform(_ outcome: InsertionOutcome, text: String, request: InsertionRequest) async -> InsertionOutcome {
         switch outcome {
-        case .nothing: break
-        case .copiedOnly: copyOnly(text)
-        case .pasted: await paste(text)
+        case .nothing:
+            return outcome
+        case .copiedOnly:
+            copyOnly(text)
+            return outcome
+        case .pasted:
+            await PasteKeystroke.waitForModifiersUp()
+            let recheck = decide(request)
+            guard recheck == .pasted else {
+                copyOnly(text)
+                return recheck
+            }
+            paste(text)
+            return outcome
         }
-        Log.notice("글 넣기 결과: \(String(describing: outcome)) (\(text.count)자)")
-        return outcome
     }
 
     public func copyOnly(_ text: String) {
@@ -44,13 +61,11 @@ public final class PasteInserter: TextInserting {
         PasteboardWriter.write(text)
     }
 
-    private func paste(_ text: String) async {
+    private func paste(_ text: String) {
         let pasteboard = NSPasteboard.general
-        // 되돌리기가 남아 있으면 그 원본을 이어받는다 (앞선 받아쓰기 글을 "원본"으로 저장하지 않으려고).
         let snapshot = pending.map { $0.snapshot } ?? PasteboardSnapshot(of: pasteboard)
         pending?.task.cancel()
         let countAfterWrite = PasteboardWriter.write(text, to: pasteboard)
-        await PasteKeystroke.waitForModifiersUp()
         PasteKeystroke.post()
         scheduleRestore(snapshot: snapshot, countAfterWrite: countAfterWrite)
     }
@@ -72,6 +87,7 @@ public final class PasteInserter: TextInserting {
         let pasteboard = NSPasteboard.general
         let shouldRestore = InsertionPolicy.shouldRestoreClipboard(
             outcome: .pasted, changeCountAfterWrite: countAfterWrite, currentChangeCount: pasteboard.changeCount)
-        if shouldRestore { snapshot?.restore(to: pasteboard) }
+        guard shouldRestore else { return }
+        if let snapshot { snapshot.restore(to: pasteboard) } else { pasteboard.clearContents() }
     }
 }

@@ -2,7 +2,6 @@ import AppKit
 import DictationCore
 import Foundation
 
-/// 현재 상태로 메뉴를 새로 만든다. 상태를 바꾸는 일은 coordinator.send로만 한다.
 @MainActor struct MenuBuilder {
     private static let historyTitleLimit = 40
 
@@ -40,8 +39,6 @@ import Foundation
         }
     }
 
-    // MARK: - 경고
-
     private func addWarnings(to menu: NSMenu) {
         let permissions = coordinator.dependencies.permissions
         switch coordinator.hotkeyRegistration {
@@ -63,8 +60,6 @@ import Foundation
         }
         if let error = coordinator.replacementError { menu.addItem(disabled(error.message)) }
     }
-
-    // MARK: - 최근 받아쓰기, 교정표
 
     private func recentItem(_ history: History) -> NSMenuItem {
         let parent = NSMenuItem(title: UIText.recentMenu, action: nil, keyEquivalent: "")
@@ -91,8 +86,6 @@ import Foundation
         item.isEnabled = url != nil
         return item
     }
-
-    // MARK: - 설정 하위 메뉴
 
     private func settingsItem(_ settings: Settings) -> NSMenuItem {
         let parent = NSMenuItem(title: UIText.settingsMenu, action: nil, keyEquivalent: "")

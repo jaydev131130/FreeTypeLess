@@ -3,7 +3,6 @@ import Combine
 import DictationCore
 import os
 
-/// DictationReducer를 감싼 얇은 껍데기. 상태를 쥐고, 사건을 넣고, 효과를 실행한다.
 @MainActor final class AppCoordinator: ObservableObject {
     @Published private(set) var state = DictationState()
     @Published private(set) var hotkeyRegistration: HotkeyRegistration?
@@ -15,7 +14,7 @@ import os
     let tailSeconds: Double
     let accessibilityPollSeconds: Double
     let readGlobeKeySetting: () -> Int?
-    let log = Logger(subsystem: "local.badasseugi", category: "coordinator")
+    let log = Logger(subsystem: "io.github.jaydev131130.freetypeless", category: "coordinator")
 
     var transcriptionTask: Task<Void, Never>?
     var transcriptionID = UUID()
@@ -42,14 +41,10 @@ import os
         self.readGlobeKeySetting = readGlobeKeySetting
     }
 
-    /// Fn 단축키인데 시스템의 🌐 키 동작이 "아무것도 안 함"이 아니다.
     var globeKeyConflict: Bool {
         state.settings.hotkey == .fn && GlobeKeySetting.conflicts(value: readGlobeKeySetting())
     }
 
-    // MARK: - 사건 처리
-
-    /// 사건을 넣는다. 효과 실행 중에 생긴 사건은 줄을 세워 현재 효과 목록이 끝난 뒤 처리한다.
     func send(_ event: DictationEvent) {
         pendingEvents.append(event)
         guard !isProcessing else { return }
@@ -66,8 +61,6 @@ import os
         if case .recording = next.phase {} else { cancelMaxDurationTask() }
         for effect in effects { perform(effect) }
     }
-
-    // MARK: - 시작과 끝
 
     func start() {
         state.settings = dependencies.settingsStore.load()
@@ -113,14 +106,10 @@ import os
         }
     }
 
-    // MARK: - 모델, 권한, 교정표
-
-    /// 모델 준비를 (다시) 시작한다. 안내 창의 "다시 시도"도 이것을 쓴다.
     func startPrepare() {
         let transcriber = dependencies.transcriber
         Task.detached {
             await transcriber.prepare { model in
-                // 상태 순서를 지키려고 FIFO인 메인 큐로 넘긴다.
                 DispatchQueue.main.async { [weak self] in
                     MainActor.assumeIsolated { self?.send(.modelStateChanged(model)) }
                 }
@@ -128,7 +117,6 @@ import os
         }
     }
 
-    /// 손쉬운 사용 권한이 나중에 허용됐으면 단축키를 다시 등록한다. 메뉴를 열 때와 안내 창을 새로 고칠 때 부른다.
     func refreshAccessibility() {
         guard hotkeyRegistration == .needsAccessibility, dependencies.permissions.accessibility == .granted else { return }
         perform(.registerHotkey(state.settings.hotkey))
@@ -136,7 +124,6 @@ import os
 
     func refreshReplacements() { _ = loadReplacementTable() }
 
-    /// 교정표를 읽고 오류 표시를 갱신한다. 형식이 틀리면 마지막 정상 표가 돌아온다.
     func loadReplacementTable() -> ReplacementTable {
         let loaded = dependencies.loadReplacements()
         if loaded.error != replacementError { replacementError = loaded.error }
@@ -150,7 +137,6 @@ import os
         if registration == .needsAccessibility { startAccessibilityPolling() }
     }
 
-    /// 권한이 허용되면 바로 다시 등록하려고 주기적으로 본다. 등록이 끝나면 멈춘다.
     private func startAccessibilityPolling() {
         let interval = UInt64(accessibilityPollSeconds * 1_000_000_000)
         accessibilityPollTask = Task { [weak self] in

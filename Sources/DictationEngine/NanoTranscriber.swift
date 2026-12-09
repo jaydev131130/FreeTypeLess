@@ -6,7 +6,6 @@ public enum TranscriberError: Error, Sendable, Equatable {
     case notPrepared
 }
 
-/// Cohere Transcribe 2.0 Nano로 받아쓰기. 모델은 내부 액터가 가진다.
 public final class NanoTranscriber: Transcribing {
     private let holder = ModelHolder()
 

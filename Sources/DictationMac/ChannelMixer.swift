@@ -1,6 +1,5 @@
 import AVFoundation
 
-/// 여러 채널을 평균 내어 모노로 만든다.
 enum ChannelMixer {
     static func mono(_ pcm: AVAudioPCMBuffer) -> [Float] {
         guard let data = pcm.floatChannelData else { return [] }

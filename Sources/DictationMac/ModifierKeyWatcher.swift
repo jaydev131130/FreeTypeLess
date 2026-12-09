@@ -1,12 +1,10 @@
 import AppKit
 import DictationCore
 
-/// Fn·오른쪽 ⌥·오른쪽 ⌘ 같은 단독 키를 NSEvent 모니터로 감지한다.
 @MainActor
 final class ModifierKeyWatcher {
     private enum Source {
         case function
-        /// 왼쪽·오른쪽을 구분하는 장치별 비트.
         case deviceBit(UInt)
     }
 
@@ -14,6 +12,7 @@ final class ModifierKeyWatcher {
     private let source: Source
     private let emit: @MainActor (HotkeyEvent) -> Void
     private var monitors: [Any] = []
+    private var keyDownMonitors: [Any] = []
     private var sleepObservers: [NSObjectProtocol] = []
     private var isHeld = false
     private var interruptedWhileHeld = false
@@ -26,44 +25,57 @@ final class ModifierKeyWatcher {
     }
 
     func start() {
-        let mask: NSEvent.EventTypeMask = [.flagsChanged, .keyDown]
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] event in
-            let code = event.keyCode, flags = event.modifierFlags, type = event.type
-            MainActor.assumeIsolated { self?.handle(type: type, keyCode: code, flags: flags) }
-        }) { monitors.append(global) }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] event in
-            let code = event.keyCode, flags = event.modifierFlags, type = event.type
-            MainActor.assumeIsolated { self?.handle(type: type, keyCode: code, flags: flags) }
+        monitors = Self.addMonitors(matching: .flagsChanged) { [weak self] event in
+            let code = event.keyCode, flags = event.modifierFlags
+            MainActor.assumeIsolated { self?.handleFlags(keyCode: code, flags: flags) }
+        }
+        releaseHeldKeyOnSleep()
+    }
+
+    private static func addMonitors(matching mask: NSEvent.EventTypeMask, handler: @escaping (NSEvent) -> Void) -> [Any] {
+        let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: handler)
+        let local = NSEvent.addLocalMonitorForEvents(matching: mask) { event in
+            handler(event)
             return event
-        }) { monitors.append(local) }
-        observeSleep()
+        }
+        return [global, local].compactMap { $0 }
+    }
+
+    private func watchOtherKeys(_ enabled: Bool) {
+        keyDownMonitors.forEach { NSEvent.removeMonitor($0) }
+        keyDownMonitors = []
+        guard enabled else { return }
+        keyDownMonitors = Self.addMonitors(matching: .keyDown) { [weak self] _ in
+            MainActor.assumeIsolated { self?.handleOtherKey() }
+        }
     }
 
     func stop() {
         monitors.forEach { NSEvent.removeMonitor($0) }
         monitors = []
+        watchOtherKeys(false)
         sleepObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
         sleepObservers = []
         isHeld = false
         interruptedWhileHeld = false
     }
 
-    private func handle(type: NSEvent.EventType, keyCode code: UInt16, flags: NSEvent.ModifierFlags) {
-        switch type {
-        case .flagsChanged:
-            let down = isDown(in: flags)
-            if code == keyCode { handleModifier(isDown: down) } else if isHeld && !down { handleModifier(isDown: false) }
-        case .keyDown where isHeld && !interruptedWhileHeld:
-            interruptedWhileHeld = true
-            emit(.interrupted)
-        default: break
-        }
+    private func handleFlags(keyCode code: UInt16, flags: NSEvent.ModifierFlags) {
+        let down = isDown(in: flags)
+        if code == keyCode { handleModifier(isDown: down) } else if isHeld && !down { handleModifier(isDown: false) }
+    }
+
+    private func handleOtherKey() {
+        guard isHeld, !interruptedWhileHeld else { return }
+        interruptedWhileHeld = true
+        emit(.interrupted)
     }
 
     private func handleModifier(isDown: Bool) {
         guard isDown != isHeld else { return }
         isHeld = isDown
         if isDown { interruptedWhileHeld = false }
+        watchOtherKeys(isDown)
         emit(isDown ? .pressed : .released)
     }
 
@@ -74,8 +86,7 @@ final class ModifierKeyWatcher {
         }
     }
 
-    /// 잠자기 중에는 뗌 이벤트를 놓칠 수 있으므로 눌림 상태를 풀어 준다.
-    private func observeSleep() {
+    private func releaseHeldKeyOnSleep() {
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification] {
             sleepObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -87,8 +98,8 @@ final class ModifierKeyWatcher {
     private static func source(for keyCode: UInt16) -> Source? {
         switch keyCode {
         case 63: return .function
-        case 61: return .deviceBit(0x40)  // NX_DEVICERALTKEYMASK
-        case 54: return .deviceBit(0x10)  // NX_DEVICERCMDKEYMASK
+        case 61: return .deviceBit(0x40)
+        case 54: return .deviceBit(0x10)
         default: return nil
         }
     }

@@ -1,9 +1,6 @@
 import AppKit
 import Foundation
 
-// 메뉴 막대 받아쓰기 앱의 진입점.
-// 옵션: --demo (가짜 구현으로 실행), --selftest (화면 없이 조정자 점검 후 종료), 없으면 실제 구현.
-
 @MainActor func runApp(demo: Bool) {
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)

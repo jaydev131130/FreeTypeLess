@@ -1,15 +1,8 @@
 #!/bin/bash
-# 이 Mac에서 직접 빌드해 설치한다. 직접 빌드한 앱에는 "인터넷에서 받은 파일" 표시가 없어
-# "Apple could not verify ..." 경고가 뜨지 않는다.
-#
-# 사용법:  ./scripts/install.sh
-# 환경 변수:
-#   INSTALL_DIR  설치할 폴더 (기본 /Applications)
-#   NO_LAUNCH=1  설치 후 실행하지 않음
 set -euo pipefail
 
 APP_NAME="FreeTypeLess.app"
-BUNDLE_ID="local.badasseugi"
+BUNDLE_ID="io.github.jaydev131130.freetypeless"
 MIN_SWIFT_MAJOR=6
 MIN_SWIFT_MINOR=0
 MIN_MACOS_MAJOR=14
@@ -51,22 +44,28 @@ build() {
     DIST_DIR="$BUILD_DIR" "$ROOT/scripts/build-app.sh"
 }
 
+stop_installed_copy() {
+    local pid
+    for pid in $(pgrep -u "$(id -u)" -x FreeTypeLess 2>/dev/null); do
+        if [ "$(ps -o command= -p "$pid" 2>/dev/null)" = "$TARGET/Contents/MacOS/FreeTypeLess" ]; then
+            kill "$pid" 2>/dev/null || true
+        fi
+    done
+}
+
 install_app() {
     [ -d "$INSTALL_DIR" ] && [ -w "$INSTALL_DIR" ] || fail "$INSTALL_DIR 폴더에 쓸 수 없습니다."
 
     local replacing=0
     if [ -d "$TARGET" ]; then
         replacing=1
-        # 설치된 사본이 실행 중이면 끈다 (다른 위치의 사본은 건드리지 않는다).
-        pkill -f "$TARGET/Contents/MacOS/" 2>/dev/null || true
+        stop_installed_copy
         sleep 1
         rm -rf "$TARGET"
     fi
     ditto "$BUILD_DIR/$APP_NAME" "$TARGET"
 
-    if [ "$replacing" -eq 1 ]; then
-        # 임시 서명은 빌드마다 달라져, 이전 빌드에 준 권한이 켜진 것처럼 보여도 동작하지 않는다.
-        # 낡은 기록을 지워 다시 깨끗하게 허용할 수 있게 한다.
+    if [ "$replacing" -eq 1 ] && codesign -dv "$TARGET" 2>&1 | grep -q "Signature=adhoc"; then
         tccutil reset Accessibility "$BUNDLE_ID" >/dev/null 2>&1 || true
         tccutil reset Microphone "$BUNDLE_ID" >/dev/null 2>&1 || true
         echo "이전 설치를 교체했습니다. 손쉬운 사용과 마이크 권한을 다시 허용해 주세요."

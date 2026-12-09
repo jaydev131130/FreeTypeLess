@@ -2,7 +2,6 @@ import AppKit
 import Combine
 import DictationCore
 
-/// 메뉴 막대 아이콘과 메뉴. 메뉴는 열릴 때마다 새로 만든다 (SwiftUI MenuBarExtra는 쓰지 않는다).
 @MainActor final class StatusItemController: NSObject, NSMenuDelegate {
     private let coordinator: AppCoordinator
     private let openGuide: () -> Void

@@ -1,7 +1,6 @@
 import DictationCore
 import Foundation
 
-/// 취소, 실패, 막힌 경우.
 @MainActor enum FailureChecks {
     private static let lateResultSeconds: Double = 0.3
     private static let lateResultWaitNanoseconds: UInt64 = 600_000_000
