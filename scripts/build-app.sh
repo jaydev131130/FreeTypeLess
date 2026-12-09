@@ -44,7 +44,11 @@ sign_with_fixed_identity() {
     codesign "${SIGN_ARGS[@]}" --sign "$identity" "$APP" 2>/dev/null
 }
 
-if sign_with_fixed_identity; then
+if [ -n "${SIGN_IDENTITY:-}" ]; then
+    # 배포용: Apple이 발급한 Developer ID 인증서 + 보안 타임스탬프 (공증에 필요).
+    codesign "${SIGN_ARGS[@]}" --timestamp --sign "$SIGN_IDENTITY" "$APP"
+    echo "서명: $SIGN_IDENTITY"
+elif sign_with_fixed_identity; then
     echo "서명: 고정 인증서 ($SIGNING_NAME)"
 else
     codesign "${SIGN_ARGS[@]}" --sign - "$APP"

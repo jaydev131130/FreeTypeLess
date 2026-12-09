@@ -10,3 +10,22 @@ dist/
 
 # macOS
 .DS_Store
+
+# 배포용 빌드 결과물
+release/
+
+# 인증서·키·자격 증명 (어떤 경우에도 올리지 않는다)
+*.cer
+*.crt
+*.p12
+*.pfx
+*.pem
+*.key
+*.p8
+*.certSigningRequest
+*.keychain
+*.keychain-db
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
