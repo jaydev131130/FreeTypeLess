@@ -1,5 +1,24 @@
 # FreeTypeLess
 
+<p align="center">
+  <a href="docs/media/FreeTypeLess-launch.mp4">
+    <img src="docs/media/launch.gif" width="300" alt="FreeTypeLess launch video: Stop typing. Just speak.">
+  </a>
+</p>
+
+<h3 align="center">Stop typing. Just speak.</h3>
+
+<p align="center">
+  <b>100% Private</b> — runs on your Mac.<br>
+  <b>100% Free</b> — no fees, no account.
+</p>
+
+<p align="center">
+  <a href="docs/media/FreeTypeLess-launch.mp4">소리와 함께 영상 보기</a> ·
+  <a href="https://github.com/jaydev131130/FreeTypeLess/releases/latest/download/FreeTypeLess.zip"><b>Mac용 다운로드</b></a> ·
+  <a href="docs/usage.md">사용법</a>
+</p>
+
 Hold **Fn**, speak, release — your words are typed at the cursor in any Mac app.
 Speech is transcribed on your Mac. No account, no subscription, no audio leaves the device.
 
@@ -16,10 +35,19 @@ Fn을 누른 채 말하고 떼면, 어느 앱에서든 커서 위치에 글이 �
 - 마이크 (Mac mini 등은 외부 마이크 필요)
 - 첫 실행 때 모델을 내려받을 인터넷 연결 (약 505MB, 한 번만)
 
+## 다운로드
+
+**[FreeTypeLess.zip 내려받기](https://github.com/jaydev131130/FreeTypeLess/releases/latest/download/FreeTypeLess.zip)** (Apple Silicon Mac, macOS 14 이상)
+
+1. 내려받은 `FreeTypeLess.zip`을 더블 클릭해 압축을 풉니다.
+2. `FreeTypeLess` 앱을 `응용 프로그램` 폴더로 옮깁니다.
+3. 앱을 실행합니다. Apple의 공증을 받은 앱이라 "확인되지 않은 개발자" 경고 없이 열립니다.
+
+실행하면 메뉴 막대에 마이크 아이콘이 생기고 "설정 및 안내" 창이 뜹니다. 아래 [설치](#설치)의 권한 안내 순서대로 진행하면 됩니다.
+
 ## 설치
 
-자기 Mac에서 직접 빌드해 설치합니다.
-직접 빌드한 앱에는 macOS의 "Apple could not verify…" 경고가 뜨지 않습니다.
+직접 빌드해서 쓰고 싶다면 소스에서 설치할 수 있습니다.
 터미널에서 아래 세 줄을 실행하면 빌드해서 `/Applications`에 설치하고 실행합니다.
 
 ```bash
