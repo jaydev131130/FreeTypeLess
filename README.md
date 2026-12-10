@@ -14,8 +14,8 @@
 <h3 align="center">Stop typing. Just speak.</h3>
 
 <p align="center">
-  <b>100% Safe &amp; Free</b><br>
-  Runs on your Mac. No fees, no account.
+  <b>100% Private</b> — runs on your Mac.<br>
+  <b>100% Free</b> — no fees, no account.
 </p>
 
 <p align="center">
