@@ -158,13 +158,3 @@ Apache License 2.0. [LICENSE](LICENSE)와 [NOTICE](NOTICE)를 참고하세요.
 제3자 라이선스 전문은 [licenses/](licenses/)에 있고, 앱 묶음의 `Contents/Resources`에도 들어 있습니다.
 
 이 소프트웨어는 어떠한 보증도 없이 "있는 그대로" 제공됩니다.
-
-## 후원
-
-FreeTypeLess는 무료이고 앞으로도 무료입니다. 도움이 됐다면 커피 한 잔으로 응원해 주세요.
-
-<p align="center">
-  <a href="https://buymeacoffee.com/bluetoto">
-    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="54">
-  </a>
-</p>
