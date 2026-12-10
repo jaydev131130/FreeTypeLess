@@ -4,6 +4,7 @@ set -euo pipefail
 APP_NAME="FreeTypeLess.app"
 ZIP_NAME="FreeTypeLess.zip"
 NOTARY_PROFILE="${NOTARY_PROFILE:-freetypeless-notary}"
+NOTARY_KEYCHAIN="${NOTARY_KEYCHAIN:-$HOME/Library/Keychains/login.keychain-db}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/release"
@@ -33,7 +34,7 @@ SIGN_IDENTITY="$SIGN_IDENTITY" DIST_DIR="$OUT" "$ROOT/scripts/build-app.sh"
 
 echo "공증을 요청합니다. 몇 분 걸릴 수 있습니다..."
 ditto -c -k --norsrc --noextattr --keepParent "$APP" "$ZIP"
-xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
+xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --keychain "$NOTARY_KEYCHAIN" --wait
 
 xcrun stapler staple "$APP"
 rm -f "$ZIP"
