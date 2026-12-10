@@ -1,4 +1,9 @@
-# FreeTypeLess
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.png">
+    <img src="docs/brand/banner.png" alt="FreeTypeLess — Stop typing. Just speak." width="100%">
+  </picture>
+</h1>
 
 <p align="center">
   <a href="docs/media/FreeTypeLess-launch.mp4">
